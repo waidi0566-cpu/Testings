@@ -1,0 +1,87 @@
+import os
+import requests
+import json
+import sys
+ 
+def error_exit(msg):
+print(f"❌ FEHLER: {msg}")
+sys.exit(1)
+ 
+# Secrets laden
+TOKEN = os.getenv("TELEGRAM_TOKEN")
+CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+ 
+print("=== Telegram Verbindungstest ===")
+ 
+if not TOKEN:
+error_exit("TELEGRAM_TOKEN ist nicht gesetzt.")
+ 
+if not CHAT_ID:
+error_exit("TELEGRAM_CHAT_ID ist nicht gesetzt.")
+ 
+print("✅ Secrets gefunden")
+ 
+# --------------------------------------------------
+# 1. Token prüfen
+# --------------------------------------------------
+print("\n[1/2] Prüfe Bot-Token...")
+ 
+try:
+r = requests.get(
+f"https://api.telegram.org/bot{TOKEN}/getMe",
+timeout=15
+)
+ 
+print(f"HTTP Status: {r.status_code}")
+ 
+data = r.json()
+print(json.dumps(data, indent=2, ensure_ascii=False))
+ 
+if not data.get("ok"):
+error_exit("Bot-Token ungültig.")
+ 
+bot_name = data["result"]["first_name"]
+bot_username = data["result"]["username"]
+ 
+print(f"✅ Bot gefunden: {bot_name} (@{bot_username})")
+ 
+except Exception as e:
+error_exit(f"Token-Prüfung fehlgeschlagen: {e}")
+ 
+# --------------------------------------------------
+# 2. Nachricht senden
+# --------------------------------------------------
+print("\n[2/2] Sende Testnachricht...")
+ 
+try:
+payload = {
+"chat_id": CHAT_ID,
+"text": "✅ Telegram-Test erfolgreich. Verbindung steht."
+}
+ 
+r = requests.post(
+f"https://api.telegram.org/bot{TOKEN}/sendMessage",
+json=payload,
+timeout=15
+)
+ 
+print(f"HTTP Status: {r.status_code}")
+ 
+data = r.json()
+print(json.dumps(data, indent=2, ensure_ascii=False))
+ 
+if data.get("ok"):
+print("\n🎉 ERFOLG")
+print("Nachricht wurde an Telegram zugestellt.")
+else:
+print("\n⚠️ Telegram meldet einen Fehler:")
+print(data.get("description"))
+ 
+except Exception as e:
+error_exit(f"Senden fehlgeschlagen: {e}")
+Typische Fehlermeldungen
+
+Bot noch nicht gestartet
+
+JSON
+"Bad Request: chat not found"
